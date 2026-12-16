@@ -7,6 +7,8 @@ name = "rfb"
 version = "0.1.0"
 description = "Rootless Fake Book — self-hosted digital music stand and harmony-aware jazz practice tutor"
 readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115",

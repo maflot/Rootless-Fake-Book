@@ -10,7 +10,9 @@ cache_dir = ".cache"
 lilypond_binary = ""
 
 [llm]
+# "agy" | "openai_compat" | "oauthpy"
 active_provider = "agy"
+# "brief" | "detailed" | "spoken"
 response_style = "brief"
 
 [llm.agy]
@@ -26,6 +28,8 @@ model = ""
 timeout = 120.0
 
 [llm.openai_compat]
+# Examples: http://localhost:11434/v1 (Ollama), http://localhost:1234/v1 (LM Studio),
+# https://api.openai.com/v1, https://openrouter.ai/api/v1
 base_url = "http://localhost:11434/v1"
 api_key = ""
 model = ""

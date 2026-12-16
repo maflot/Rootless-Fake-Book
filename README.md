@@ -6,7 +6,7 @@
 [![LilyPond](https://img.shields.io/badge/engraving-LilyPond%20Cairo--SVG-brightgreen)](https://lilypond.org/)
 [![Pixi](https://img.shields.io/badge/env-Pixi-yellow)](https://pixi.sh/)
 [![MCP](https://img.shields.io/badge/protocol-MCP-purple)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange)](LICENSE)
 
 Self-hosted, local-network digital music stand and harmony-aware jazz practice tutor powered by **LilyPond Cairo-SVG**, **FastAPI**, **React + TypeScript**, **Pixi**, and **MCP**.
 
@@ -112,13 +112,132 @@ pixi run -e demo record-demo
 
 ---
 
-## LLM Providers (`rfb.toml` & `.env`)
+## Setting Up an AI Tutor Backend
 
-Configure providers in [`rfb.toml`](rfb.toml), environment variables / `.env` (see [`.env.example`](.env.example)), or live inside the UI **Settings** modal:
+> **Zero-LLM Mode (Works Out of the Box):** The multi-pane music stand, LilyPond Cairo-SVG rendering, PDF.js viewer, and bar-hover selection work **100% locally without any AI backend configured**. Only configure a backend below if you want the AI Harmony Tutor, live `rfb-mcp` sheet generation, or PNG → LilyPond import.
 
-- **`agy` (default baseline):** Drives the local `agy` CLI in `--output-format stream-json --disable-slash-commands` mode with an isolated read-only temp `cwd` and strict MCP-only permissions.
-- **`openai_compat`:** Connects to Ollama (`http://localhost:11434/v1`), LM Studio (`http://localhost:1234/v1`), vLLM, OpenAI, or any `/v1/chat/completions` endpoint.
-- **`oauthpy`:** Install the optional environment (`pixi install -e oauthpy && pixi run -e oauthpy serve`), or wire a local editable checkout in [`pyproject.toml`](pyproject.toml).
+### Quick Provider Comparison
+
+| Setup | Cost & Privacy | Setup Effort | Model Capabilities Supported |
+| :--- | :--- | :--- | :--- |
+| **Ollama / LM Studio** (`openai_compat`) | 100% local & free, zero API keys | Install Ollama, pull model | **Chat:** Any model<br>**Sheet gen (`rfb-mcp`):** Tool-calling models (e.g., Qwen 2.5)<br>**PNG import:** Vision models (e.g., `qwen2.5vl`, `llama3.2-vision`) |
+| **Cloud API via `openai_compat`** (OpenAI, OpenRouter, Gemini) | Pay-per-use API key | Fastest (paste key in `.env` or Settings) | **Chat + Sheet gen (`rfb-mcp`) + PNG import:** Strongest accuracy with frontier models (GPT-4o, Gemini, Claude) |
+| **`agy` CLI** (default baseline) | Local CLI + subscription | Zero config if `agy` is on `PATH` | **Chat + Sheet gen (`rfb-mcp`) + PNG import** (auto-detected via local `agy` install) |
+| **`oauthpy`** (OAuth Coding Agents) | Uses existing agent CLI auth (`claude`, `codex`, `gemini`, `agy`) | Optional `pixi install -e oauthpy` | **Chat + Sheet gen + PNG import** routed through `oauthpy.Client` |
+
+---
+
+### Option A — Local Models with Ollama (Recommended Free Local Setup)
+
+1. Install [Ollama](https://ollama.com/) and pull a model (for live `rfb-mcp` drill generation, pick a tool-calling model like `qwen2.5:14b`; for PNG → LilyPond import, also pull a vision-capable model like `qwen2.5vl` or `llama3.2-vision`):
+
+   ```bash
+   ollama pull qwen2.5:14b
+   # Verify Ollama's OpenAI-compatible endpoint is up:
+   curl http://localhost:11434/v1/models
+   ```
+
+2. Point `rfb` at Ollama via `.env` (`cp .env.example .env`) or directly in [`rfb.toml`](rfb.toml):
+
+   ```ini
+   # .env
+   RFB_ACTIVE_PROVIDER=openai_compat
+   RFB_OPENAI_BASE_URL=http://localhost:11434/v1
+   RFB_OPENAI_API_KEY=
+   RFB_OPENAI_MODEL=qwen2.5:14b
+   ```
+
+   Or in `rfb.toml`:
+
+   ```toml
+   [llm]
+   active_provider = "openai_compat"
+
+   [llm.openai_compat]
+   base_url = "http://localhost:11434/v1"
+   api_key = ""
+   model = "qwen2.5:14b"
+   ```
+
+   *Using **LM Studio** instead?* Enable its local server on port `1234` and change `base_url` / `RFB_OPENAI_BASE_URL` to `http://localhost:1234/v1` (leave `RFB_OPENAI_MODEL=` empty to auto-pick the currently loaded model).
+
+---
+
+### Option B — Cloud API (`openai_compat`: OpenAI / OpenRouter / Gemini)
+
+1. Copy the template environment file (`.env` is `.gitignored` and never committed):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Uncomment or set `RFB_ACTIVE_PROVIDER=openai_compat`, `RFB_OPENAI_BASE_URL`, `RFB_OPENAI_API_KEY`, and `RFB_OPENAI_MODEL` in `.env`:
+
+   ```ini
+   # OpenAI example
+   RFB_ACTIVE_PROVIDER=openai_compat
+   RFB_OPENAI_BASE_URL=https://api.openai.com/v1
+   RFB_OPENAI_API_KEY=your-api-key-here
+   RFB_OPENAI_MODEL=gpt-4o
+   ```
+
+   Common compatible endpoints:
+   - **OpenRouter:** `RFB_OPENAI_BASE_URL=https://openrouter.ai/api/v1` (e.g., `RFB_OPENAI_MODEL=anthropic/claude-sonnet-4`)
+   - **Gemini (OpenAI endpoint):** `RFB_OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai` (e.g., `RFB_OPENAI_MODEL=gemini-2.5-flash`)
+
+   You can also switch providers, edit the base URL / API key, and pick models live in the **Settings** modal by clicking the top-right status pill (Settings saves non-secret fields to `rfb.toml`).
+
+---
+
+### Option C — `agy` CLI (Built-in Default)
+
+- **Prerequisites:** `agy` installed on your `PATH` (or `~/.local/bin/agy`) and signed in locally. Verify with:
+
+  ```bash
+  agy --version
+  ```
+
+- **Zero Config:** `rfb.toml` ships with `active_provider = "agy"` and empty `model = ""` / `effort = ""` (`RFB_AGY_MODEL`, `RFB_AGY_EFFORT`), so `rfb` invokes `agy` using its own active default model unless you choose another model in Settings. (Override the binary path if needed with `RFB_AGY_BINARY` or `[llm.agy].binary`.)
+- **Safety Sandbox:** `rfb` runs headless `agy --output-format stream-json --disable-slash-commands` inside an isolated read-only temp directory, strictly denies shell/file edits (`command(*)`, `write_file(*)`, `edit_file(*)`), only allows `rfb-mcp` tools (`list_pieces`, `get_piece_source`, `render_sheet`, `patch_sheet`), and never passes `--dangerously-skip-permissions` or `--yolo`.
+
+---
+
+### Option D — `oauthpy` (OAuth Coding Agents)
+
+Install and start the optional `oauthpy` Pixi environment:
+
+```bash
+pixi install -e oauthpy
+pixi run -e oauthpy serve
+```
+
+Then select `oauthpy` in Settings or set it in `.env` / `rfb.toml`:
+
+```ini
+RFB_ACTIVE_PROVIDER=oauthpy
+RFB_OAUTHPY_AGENT=agy          # supported agents include claude, codex, gemini, agy (depending on oauthpy version)
+RFB_OAUTHPY_AUTH_SOURCE=auto
+RFB_OAUTHPY_MODEL=
+```
+
+*(Developing an unreleased `oauthpy` fork locally? Wire it cleanly with `pixi add --pypi "oauthpy@file:///absolute/path/to/oauthpy" --editable --feature oauthpy-local` and run `pixi run -e oauthpy-local serve`.)*
+
+---
+
+### Verifying Your Backend (3-Step Check)
+
+1. Start the stand: `pixi run serve`
+2. Open the UI and check the **top-right provider pill** (`● agy` / `● openai_compat` / `● oauthpy`): a **green dot** confirms the backend is reachable; click it to open **Settings** and change provider, model, or tutor verbosity (`Brief` / `Detailed` / `Spoken`).
+3. Optionally inspect live provider health and discovered models from the terminal:
+
+   ```bash
+   curl http://localhost:8420/api/providers
+   ```
+
+**Troubleshooting:**
+- **`Cannot reach http://localhost:11434/v1/models`:** Start Ollama (`ollama serve`) or check that `RFB_OPENAI_BASE_URL` matches your server's port (e.g., `:1234/v1` for LM Studio).
+- **PNG → LilyPond import fails with an image/multimodal error:** The selected model does not accept image inputs—switch to a vision-capable model (e.g., `gpt-4o`, `gemini-2.5-flash`, `qwen2.5vl`, or `agy`) in Settings.
+- **`agy CLI binary not found`:** Add `agy` to your `PATH`, place it at `~/.local/bin/agy`, set `RFB_AGY_BINARY=/path/to/agy`, or switch `active_provider` to `openai_compat` (Option A/B).
 
 ---
 
@@ -172,3 +291,13 @@ pixi run serve --ssl-certfile certs/rfb.pem --ssl-keyfile certs/rfb-key.pem
 
 - **[GNU LilyPond](https://lilypond.org/)** for high-precision Cairo-SVG music engraving and layout geometry introspection.
 - **[OpenLilyPondFonts — LilyJAZZ](https://github.com/OpenLilyPondFonts/lilyjazz)** (by Torsten Hämmerle and Abraham Lee) for the optional handwritten jazz notation and chord fonts supported by [`realbook-style.ily`](library/style/realbook-style.ily).
+
+---
+
+## License & Commercial Use
+
+`rfb` is source-available under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`PolyForm-Noncommercial-1.0.0`):
+
+- **Free for Non-Commercial Use:** You may use, study, modify, and share this software for personal practice, research, education, non-profit organizations, and other non-commercial purposes in accordance with the [`LICENSE`](LICENSE).
+- **Commercial Use:** Commercial deployments (including hosted services, paid products, or commercial studio/institutional use) require prior written permission or a separate commercial license. If you are interested in a commercial license, please reach out to `@maflot` on GitHub or open an issue on the repository.
+- **Bundled Charts & Third-Party Assets:** Sample scores under [`library/examples/`](library/examples/) are Public Domain / CC0. Third-party tools and optional fonts retain their own licenses (for example, LilyJAZZ chord/text fonts under SIL OFL 1.1 and GNU LilyPond under the GPL).

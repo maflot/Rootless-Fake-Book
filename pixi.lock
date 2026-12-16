@@ -5198,7 +5198,7 @@ packages:
 - pypi: ./
   name: rfb
   version: 0.1.0
-  sha256: 7a70e882929de16d97fa94af9312de4a9f9a0425c1d205c8702a35b3af32c0b7
+  sha256: 73039c26f466055a5b3ad467b664015b80e9e604b9b5b528688a1360421642b3
   requires_dist:
   - fastapi>=0.115
   - uvicorn[standard]>=0.32
