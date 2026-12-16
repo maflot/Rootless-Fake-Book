@@ -1,0 +1,32 @@
+[server]
+host = "0.0.0.0"
+port = 8420
+ssl_certfile = ""
+ssl_keyfile = ""
+
+[library]
+root = "library"
+cache_dir = ".cache"
+lilypond_binary = ""
+
+[llm]
+active_provider = "agy"
+response_style = "brief"
+
+[llm.agy]
+binary = ""
+model = ""
+effort = ""
+timeout = 120.0
+
+[llm.oauthpy]
+agent = "agy"
+auth_source = "auto"
+model = ""
+timeout = 120.0
+
+[llm.openai_compat]
+base_url = "http://localhost:11434/v1"
+api_key = ""
+model = ""
+timeout = 120.0

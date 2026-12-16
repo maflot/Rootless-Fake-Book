@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Touch-friendly thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(149, 160, 179, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(149, 160, 179, 0.45);
+}
+
+.markdown-tutor p {
+  margin-bottom: 0.5rem;
+}
+
+.markdown-tutor p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-tutor ul,
+.markdown-tutor ol {
+  margin: 0.4rem 0 0.6rem 1.25rem;
+}
+
+.markdown-tutor ul {
+  list-style-type: disc;
+}
+
+.markdown-tutor ol {
+  list-style-type: decimal;
+}
+
+.markdown-tutor code {
+  background: rgba(255, 255, 255, 0.09);
+  padding: 0.1rem 0.32rem;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+}
+
+.markdown-tutor pre {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.6rem;
+  border-radius: 0.4rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.markdown-tutor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.85em;
+}
+
+.markdown-tutor th,
+.markdown-tutor td {
+  border: 1px solid #283244;
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+}

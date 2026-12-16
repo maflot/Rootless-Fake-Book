@@ -1,0 +1,40 @@
+# Secrets & local configuration
+.env
+.env.*
+!.env.example
+rfb.local.toml
+*.pem
+*.key
+*.crt
+*token*
+*secret*
+*credentials*
+
+# User music libraries, copyrighted/personal charts & generated artifacts
+library/songs/*
+!library/songs/_template.ily
+!library/songs/_voicing_page_template.ily
+library/practice/*
+library/annotations/*
+!library/annotations/_template.tex
+library/pdfs/
+library/fonts/lilyjazz/
+*.pdf
+library/**/*.png
+library/**/*.jpg
+library/**/*.jpeg
+library/**/*.webp
+.cache/
+.generated/
+
+# Tooling, dependencies & build artifacts
+.pixi/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
