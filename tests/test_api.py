@@ -18,10 +18,17 @@ def test_catalog_and_piece_endpoints(isolated_config: RFBConfig) -> None:
     cat_resp = client.get("/api/catalog")
     assert cat_resp.status_code == 200
     cat = cat_resp.json()
-    assert cat["total_pieces"] == 2
+    assert cat["total_pieces"] == 3
     ids = {p["id"] for p in cat["pieces"]}
-    assert ids == {"examples__ii_v_i_study", "examples__jazz_blues_etude"}
+    assert ids == {
+        "examples__greensleeves_jazz_waltz",
+        "examples__ii_v_i_study",
+        "examples__jazz_blues_etude",
+    }
     assert not any(pid.endswith("_template") for pid in ids)
+
+    greensleeves = client.get("/api/pieces/examples__greensleeves_jazz_waltz").json()
+    assert len(greensleeves["views"]) == 3
 
     study = client.get("/api/pieces/examples__ii_v_i_study").json()
     assert len(study["views"]) == 3

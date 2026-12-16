@@ -13,6 +13,9 @@ Self-hosted, local-network digital music stand and harmony-aware jazz practice t
 > **In Active Development**
 > `rfb` is in early, active development—features, configuration keys, and internal APIs may change rapidly. Bug reports, UX ideas, and pull requests are warmly welcome!
 
+![Rootless Fake Book demo](docs/demo.gif)
+*Multi-pane digital music stand, hover/drag bar selection, concise AI harmony coaching, and live `rfb-mcp` LilyPond drill generation—recorded against a worldwide public-domain jazz-waltz arrangement of Greensleeves ([static screenshot](docs/screenshot.png)).*
+
 ---
 
 ## Core Features
@@ -23,12 +26,6 @@ Self-hosted, local-network digital music stand and harmony-aware jazz practice t
 - **LLM-Agnostic AI Music Tutor:** Works out of the box with a sandboxed read-only **`agy`** CLI baseline, **`oauthpy`**, **Ollama / LM Studio**, or any OpenAI-compatible `/v1/chat/completions` endpoint—complete with opt-in musical context (`Off` | `Chords` | `Full`) and tunable verbosity (`Brief` | `Detailed` | `Spoken`).
 - **`rfb-mcp` Sheet Generation Server:** Built-in MCP server (`mcp_server`) enabling the tutor or external agents to read existing progressions and compile, self-heal, and display brand-new LilyPond voicing drills live in Pane 2 (plus one-click save to `library/`).
 - **PNG → LilyPond Lead Sheet Import:** Upload, drop, or paste (`⌘V`) a lead-sheet image for multimodal transcription with an automatic bar-check compile/fix loop and side-by-side proofing (source image left, editable compiled SVG right).
-
----
-
-## Screenshots
-
-> Screenshot placeholders live in [`docs/`](docs/README.md) — clean workspace captures using the bundled original demo charts (`ii–V–I Study` and `F Jazz Blues Étude`) will be added soon.
 
 ---
 
@@ -76,7 +73,11 @@ git clone https://github.com/OpenLilyPondFonts/lilyjazz.git library/fonts/lilyja
 
 ## Bring Your Own Library & Copyright Notice
 
-**No copyrighted sheet music, transcriptions, or textbook exercises are distributed with this repository.** Only two original, copyright-free multi-view demo charts (`library/examples/ii_v_i_study.ily` and `library/examples/jazz_blues_etude.ily`) plus blank `.ily`/`.tex` starter templates are included so you can explore every stand, selection, and tutor feature right after cloning.
+**No copyrighted sheet music, transcriptions, or textbook exercises are distributed with this repository.** Only three verified public-domain / CC0 multi-view demo charts plus blank `.ily`/`.tex` starter templates are bundled under [`library/examples/`](library/examples/) so you can explore every stand, selection, and tutor feature right after cloning:
+
+- [`library/examples/greensleeves_jazz_waltz.ily`](library/examples/greensleeves_jazz_waltz.ily) — *Greensleeves* (16th-century traditional English melody, **Public Domain worldwide**; original jazz-waltz harmony, rootless voicings, and 4-inversion cadence drill released under **CC0**).
+- [`library/examples/ii_v_i_study.ily`](library/examples/ii_v_i_study.ily) — Original 16-bar `ii–V–I` Lead Sheet (`C → F → B♭`), Rootless Voicing & Practice Sheet, and 4-Inversion Cycle Drill (**CC0**).
+- [`library/examples/jazz_blues_etude.ily`](library/examples/jazz_blues_etude.ily) — Original 12-bar F Jazz Blues Lead Sheet and LH Shells & Rootless Comping sheet (**CC0**).
 
 Drop your own scores under `library/` (all user folders below are `.gitignore`d by default):
 
@@ -102,6 +103,11 @@ pixi run dev-frontend   # Vite dev server on :5173 (proxies /api -> :8420)
 
 # Run linter and full test suite (runs cleanly against bundled public demo charts):
 pixi run test
+
+# Re-record docs/demo.gif and docs/screenshot.png against public examples only:
+pixi install -e demo
+pixi run -e demo playwright install chromium
+pixi run -e demo record-demo
 ```
 
 ---

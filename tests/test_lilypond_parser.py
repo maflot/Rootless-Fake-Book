@@ -129,3 +129,24 @@ def test_parse_dual_chord_tracks_slash_altered_meters_and_tex(
     assert "%" in main_bars
     assert parsed.views[1].estimated_pages == 2
     assert parsed.views[1].voicings[0].notes == "D3-F3"
+
+
+def test_parse_greensleeves_public_domain_showcase(library_dir: Path) -> None:
+    ily = library_dir / "examples" / "greensleeves_jazz_waltz.ily"
+    header_top = ily.read_text(encoding="utf-8")[:400]
+    assert "Public Domain" in header_top
+    assert "CC0" in header_top
+
+    parsed = parse_lilypond_file(ily, is_song=True)
+    assert parsed.title == "Greensleeves"
+    assert "Public Domain" in parsed.composer
+    assert parsed.key == "E Minor"
+    assert parsed.time_signature == "3/4"
+    assert [v.short_title for v in parsed.views] == [
+        "Lead Sheet",
+        "Voicing & Practice Sheet",
+        "4-Inversion Cycle Drill",
+    ]
+    assert parsed.views[0].rehearsal_marks == ["A1", "A2", "B1", "B2"]
+    assert len(parsed.views[1].voicings) >= 32
+    assert any("Bars 13–16 Cadence" in n for n in parsed.views[1].practice_notes)

@@ -61,6 +61,7 @@ async def test_region_extractor_demo_charts_and_svg_fallback(
     renderer = LilyPondRenderer(isolated_config)
 
     expectations = {
+        "examples__greensleeves_jazz_waltz": 3,
         "examples__ii_v_i_study": 3,
         "examples__jazz_blues_etude": 2,
     }
@@ -142,6 +143,16 @@ def test_slice_bars_accuracy_demo_charts_and_dual_tracks(library_dir: Path) -> N
     blues_src = (library_dir / "examples" / "jazz_blues_etude.ily").read_text(encoding="utf-8")
     b_7_8 = slice_bars(blues_src, view_index=0, bar_start=7, bar_end=8, context_padding=0)
     assert b_7_8["chords"] == ["Bar 7: F7", "Bar 8: Am7 D7♭9"]
+
+    gs_src = (library_dir / "examples" / "greensleeves_jazz_waltz.ily").read_text(encoding="utf-8")
+    gs_13_16 = slice_bars(gs_src, view_index=0, bar_start=13, bar_end=16, context_padding=0)
+    assert gs_13_16["section"] == "A2"
+    assert gs_13_16["chords"] == [
+        "Bar 13: Am9",
+        "Bar 14: B9",
+        "Bar 15: Em9",
+        "Bar 16: Em6/9",
+    ]
 
     # Synthetic dual-chord-track parenthesized alternates
     dual_src = r"""\version "2.24.0"

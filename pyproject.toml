@@ -28,6 +28,9 @@ test = [
 oauthpy = [
   "oauthpy>=0.1",
 ]
+demo = [
+  "playwright>=1.48",
+]
 
 [project.scripts]
 rfb = "rfb.server:main"
@@ -49,6 +52,10 @@ rfb = { path = ".", editable = true }
 [tool.pixi.environments]
 default = { features = ["test"], solve-group = "default" }
 oauthpy = { features = ["test", "oauthpy"], solve-group = "default" }
+demo = { features = ["test", "demo"], solve-group = "default" }
+
+[tool.pixi.feature.demo.dependencies]
+ffmpeg = ">=6"
 
 # --- Wiring a local editable checkout of oauthpy (e.g. while developing AGY support) ---
 # Option A (one-liner):
@@ -69,6 +76,7 @@ dev-backend = "python -m rfb.server --reload"
 dev-frontend = { cmd = "npm run dev -- --host", cwd = "frontend" }
 serve = { cmd = "python -m rfb.server", depends-on = ["frontend-build"] }
 mcp = "python -m rfb.mcp_server"
+record-demo = "python scripts/record_demo_gif.py --demo-replay"
 test = "pytest"
 
 [tool.pytest.ini_options]

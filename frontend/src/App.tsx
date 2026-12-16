@@ -304,6 +304,7 @@ export function App() {
         }
 
         const preferred =
+          cat.pieces.find((p) => p.id === "examples__greensleeves_jazz_waltz") ??
           cat.pieces.find((p) => p.id === "examples__ii_v_i_study") ??
           cat.pieces.find((p) => p.chapter === "examples") ??
           cat.pieces.find((p) => p.chapter === "standards") ??

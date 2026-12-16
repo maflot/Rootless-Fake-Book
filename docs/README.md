@@ -1,5 +1,13 @@
-# Screenshots & Media (`docs/`)
+# Media & Demo Recording (`docs/`)
 
-Place public workspace screenshots here (e.g., `stand-overview.png`, `section-selection.png`, `import-proofing.png`) before referencing them in [`README.md`](../README.md).
+- [`demo.gif`](demo.gif) — Reproducible walkthrough (`1120×665`, 10 fps) of the 3-pane stand, bar selection, AI tutor, and live `rfb-mcp` sheet generation using the public-domain *Greensleeves* showcase chart.
+- [`screenshot.png`](screenshot.png) — High-resolution final frame from the walkthrough.
 
-> **Note:** Only capture screenshots showing the original public demo charts in [`library/examples/`](../library/examples/) (`ii–V–I Study` and `F Jazz Blues Étude`). Never commit screenshots of copyrighted sheet music.
+To regenerate both files cleanly against **only** [`library/examples/`](../library/examples/):
+
+```bash
+pixi run frontend-build
+pixi install -e demo
+pixi run -e demo playwright install chromium
+pixi run -e demo record-demo
+```
