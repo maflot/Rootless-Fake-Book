@@ -136,6 +136,13 @@ export function App() {
   const [responseStyle, setResponseStyle] = useState<ResponseStyle>(() => loadSavedResponseStyle());
   const abortControllerRef = useRef<AbortController | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const catalogRef = useRef<CatalogResponse | null>(null);
+  catalogRef.current = catalog;
+  const selectedPieceIdRef = useRef<string | null>(null);
+  selectedPieceIdRef.current = selectedPieceId;
+  const loadPieceAndRenderRef = useRef<(pieceId: string, forceRender?: boolean) => Promise<unknown>>(
+    async () => undefined
+  );
 
   const upsertGeneratedSheet = useCallback((sheet: GeneratedSheetInfo) => {
     setGeneratedSheets((prev) => {
@@ -152,30 +159,6 @@ export function App() {
       // ignore missing generated regions
     }
   }, []);
-
-  const openGeneratedSheetInPane = useCallback(
-    (sheet: GeneratedSheetInfo, targetPane?: number) => {
-      upsertGeneratedSheet(sheet);
-      void loadGeneratedRegions(sheet.sheet_id);
-      const pane = targetPane ?? sheet.open_in_pane ?? 2;
-      if (pane === 1) {
-        setPane1Pinned(false);
-        setPane1SourceImageUrl(null);
-        setPane1GeneratedId(sheet.sheet_id);
-        setPane1SubPage(0);
-      } else if (pane === 3) {
-        setLayout(3);
-        setPane3Mode("piece");
-        setPane3GeneratedId(sheet.sheet_id);
-        setPane3PieceSubPage(0);
-      } else {
-        setLayout((cur) => (cur === 1 ? 2 : cur));
-        setPane2GeneratedId(sheet.sheet_id);
-        setPane2SubPage(0);
-      }
-    },
-    [upsertGeneratedSheet, loadGeneratedRegions]
-  );
 
   const loadPieceAndRender = useCallback(
     async (pieceId: string, forceRender = false) => {
@@ -209,6 +192,43 @@ export function App() {
       return detail;
     },
     [pieceDetails, renders]
+  );
+  loadPieceAndRenderRef.current = loadPieceAndRender;
+
+  const openGeneratedSheetInPane = useCallback(
+    (sheet: GeneratedSheetInfo, targetPane?: number) => {
+      upsertGeneratedSheet(sheet);
+      void loadGeneratedRegions(sheet.sheet_id);
+      const pane = targetPane ?? sheet.open_in_pane ?? 2;
+      if (pane === 1) {
+        setPane1Pinned(false);
+        setPane1SourceImageUrl(null);
+        setPane1GeneratedId(sheet.sheet_id);
+        setPane1SubPage(0);
+      } else if (pane === 3) {
+        setLayout(3);
+        setPane3Mode("piece");
+        setPane3GeneratedId(sheet.sheet_id);
+        setPane3PieceSubPage(0);
+      } else {
+        setLayout((cur) => (cur === 1 ? 2 : cur));
+        setPane2GeneratedId(sheet.sheet_id);
+        setPane2SubPage(0);
+        const baseId = sheet.base_piece_id ? sheet.base_piece_id.replace("/", "__") : null;
+        const hasBase = Boolean(
+          baseId && catalogRef.current?.pieces.some((p) => p.id === baseId)
+        );
+        if (baseId && hasBase && baseId !== selectedPieceIdRef.current) {
+          setSelectedPieceId(baseId);
+          setPane1View(0);
+          setPane1SubPage(0);
+          setPane1GeneratedId(null);
+          setPane1SourceImageUrl(null);
+          void loadPieceAndRenderRef.current(baseId);
+        }
+      }
+    },
+    [upsertGeneratedSheet, loadGeneratedRegions]
   );
 
   const handleSelectPiece = useCallback(
@@ -899,7 +919,18 @@ export function App() {
                     subPageIndex={pane2SubPage}
                     generatedSheets={generatedSheets}
                     activeGeneratedId={pane2GeneratedId}
-                    onSelectGenerated={setPane2GeneratedId}
+                    onSelectGenerated={(id) => {
+                      if (!id) {
+                        setPane2GeneratedId(null);
+                        return;
+                      }
+                      const found = generatedSheets.find((g) => g.sheet_id === id);
+                      if (found) {
+                        openGeneratedSheetInPane(found, 2);
+                      } else {
+                        setPane2GeneratedId(id);
+                      }
+                    }}
                     onSaveGenerated={handleSaveGeneratedSheet}
                     onChangeView={(idx, sub = 0) => {
                       setPane2View(idx);
